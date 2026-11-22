@@ -224,6 +224,7 @@ class QueueConsumer:
                         cluster_members=members,
                         client_name="counter-service-k8s-consumer",
                         connection_timeout=5.0,
+                        smart_routing=False,
                     )
                     self.queue = self.hz_client.get_queue(QUEUE_NAME).blocking()
                     print(f"[counter-service] Connected to Hazelcast Queue '{QUEUE_NAME}'!", flush=True)
@@ -282,8 +283,8 @@ queue_consumer = QueueConsumer()
 
 @asynccontextmanager
 async def lifespan(fastapi_app: FastAPI):
-    await db_store.init()
-    await queue_consumer.init()
+    asyncio.create_task(db_store.init())
+    asyncio.create_task(queue_consumer.init())
     try:
         yield
     finally:
@@ -358,3 +359,4 @@ async def reset_store() -> dict:
 if __name__ == "__main__":
     print(f"[counter-service] Starting on port {PORT} in Kubernetes...", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=PORT, access_log=False, log_level="warning")
+

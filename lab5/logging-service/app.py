@@ -54,6 +54,7 @@ class DistributedStorage:
                         cluster_members=members,
                         client_name=f"{INSTANCE_NAME}-client",
                         connection_timeout=5.0,
+                        smart_routing=False,
                     )
                     self.tx_map = self.hz_client.get_map("transactions").blocking()
                     self.backend = "hazelcast"
@@ -175,7 +176,7 @@ storage = DistributedStorage()
 
 @asynccontextmanager
 async def lifespan(fastapi_app: FastAPI):
-    await storage.init()
+    asyncio.create_task(storage.init())
     try:
         yield
     finally:
@@ -261,3 +262,4 @@ async def reset_transactions() -> dict:
 if __name__ == "__main__":
     print(f"[{INSTANCE_NAME}] Starting on port {PORT} in Kubernetes...", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=PORT, access_log=False, log_level="warning")
+

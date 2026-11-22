@@ -28,3 +28,4 @@ hazelcast:
       backup-count: 1
       async-backup-count: 1
       in-memory-format: OBJECT
+

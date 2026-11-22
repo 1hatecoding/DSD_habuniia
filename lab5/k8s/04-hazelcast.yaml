@@ -66,7 +66,7 @@ spec:
       serviceAccountName: microservices-sa
       containers:
         - name: hazelcast
-          image: hazelcast/hazelcast:5.5.0
+          image: hazelcast/hazelcast:5.4.0
           ports:
             - containerPort: 5701
               name: hazelcast
@@ -87,3 +87,4 @@ spec:
         - name: config-volume
           configMap:
             name: hazelcast-config
+

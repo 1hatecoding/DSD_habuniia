@@ -136,3 +136,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     asyncio.run(run_k8s_fault_tolerance_test(args.url.rstrip("/"), mode=args.mode))
+

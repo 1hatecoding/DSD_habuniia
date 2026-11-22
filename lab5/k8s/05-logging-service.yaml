@@ -19,7 +19,7 @@ spec:
       containers:
         - name: logging-service
           image: logging-service:k8s
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Never
           ports:
             - containerPort: 8001
               name: http
@@ -66,3 +66,4 @@ spec:
       name: http
   selector:
     app: logging-service
+

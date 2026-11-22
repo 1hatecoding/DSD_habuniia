@@ -139,6 +139,7 @@ class QueueProducer:
                         cluster_members=members,
                         client_name="facade-service-k8s-producer",
                         connection_timeout=5.0,
+                        smart_routing=False,
                     )
                     self.queue = self.hz_client.get_queue(QUEUE_NAME).blocking()
                     self.connected = True
@@ -168,7 +169,7 @@ async def lifespan(fastapi_app: FastAPI):
     limits = httpx.Limits(max_connections=300, max_keepalive_connections=150)
     fastapi_app.state.http_client = httpx.AsyncClient(limits=limits, timeout=5.0)
     await k8s_discovery.init()
-    await queue_producer.init()
+    asyncio.create_task(queue_producer.init())
     try:
         yield
     finally:
@@ -427,3 +428,4 @@ async def reset_all() -> dict:
 if __name__ == "__main__":
     print(f"[facade-service] Starting on port {PORT} in Kubernetes mode...", flush=True)
     uvicorn.run(app, host="0.0.0.0", port=PORT, access_log=False, log_level="warning")
+
