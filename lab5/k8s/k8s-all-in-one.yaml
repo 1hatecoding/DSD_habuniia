@@ -46,7 +46,7 @@ data:
 
   # Hazelcast Client Config (Req. 3)
   HAZELCAST_CLUSTER_NAME: "dev"
-  HAZELCAST_CLUSTER_MEMBERS: "hazelcast-service:5701"
+  HAZELCAST_CLUSTER_MEMBERS: "hazelcast-0.hazelcast-service:5701,hazelcast-1.hazelcast-service:5701,hazelcast-2.hazelcast-service:5701"
 
   # Message Queue Config (Req. 4)
   HAZELCAST_QUEUE_NAME: "counter_queue"
@@ -126,9 +126,13 @@ data:
           multicast:
             enabled: false
           kubernetes:
+            enabled: false
+          tcp-ip:
             enabled: true
-            service-name: hazelcast-service
-            namespace: bank-system
+            member-list:
+              - hazelcast-0.hazelcast-service.bank-system.svc.cluster.local
+              - hazelcast-1.hazelcast-service.bank-system.svc.cluster.local
+              - hazelcast-2.hazelcast-service.bank-system.svc.cluster.local
       queue:
         counter_queue:
           max-size: 100000
@@ -182,8 +186,10 @@ spec:
             - containerPort: 5701
               name: hazelcast
           env:
-            - name: HZ_CONFIG
+            - name: HAZELCAST_CONFIG
               value: "/opt/hazelcast/config_ext/hazelcast.yaml"
+            - name: JAVA_OPTS
+              value: "-Dhazelcast.config=/opt/hazelcast/config_ext/hazelcast.yaml"
           volumeMounts:
             - name: config-volume
               mountPath: /opt/hazelcast/config_ext
@@ -240,12 +246,14 @@ spec:
               port: 8001
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /health
               port: 8001
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 3
           resources:
             requests:
               cpu: "100m"
@@ -305,12 +313,14 @@ spec:
               port: 8002
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /health
               port: 8002
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 3
           resources:
             requests:
               cpu: "100m"
@@ -370,12 +380,14 @@ spec:
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 3
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 10
+            initialDelaySeconds: 15
             periodSeconds: 10
+            timeoutSeconds: 3
           resources:
             requests:
               cpu: "100m"

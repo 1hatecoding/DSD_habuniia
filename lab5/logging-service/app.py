@@ -195,7 +195,6 @@ class TransactionIn(BaseModel):
 
 @app.get("/health")
 async def health() -> dict:
-    count = await storage.count()
     return {
         "status": "ok",
         "service": "logging-service",
@@ -203,7 +202,6 @@ async def health() -> dict:
         "instance": INSTANCE_NAME,
         "storage": storage.backend,
         "hazelcast_cluster": HAZELCAST_CLUSTER_NAME,
-        "transactions_count": count,
     }
 
 

@@ -11,7 +11,7 @@ data:
 
   # Hazelcast Client Config (Req. 3)
   HAZELCAST_CLUSTER_NAME: "dev"
-  HAZELCAST_CLUSTER_MEMBERS: "hazelcast-service:5701"
+  HAZELCAST_CLUSTER_MEMBERS: "hazelcast-0.hazelcast-service:5701,hazelcast-1.hazelcast-service:5701,hazelcast-2.hazelcast-service:5701"
 
   # Message Queue Config (Req. 4)
   HAZELCAST_QUEUE_NAME: "counter_queue"

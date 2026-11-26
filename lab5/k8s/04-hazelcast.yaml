@@ -15,9 +15,13 @@ data:
           multicast:
             enabled: false
           kubernetes:
+            enabled: false
+          tcp-ip:
             enabled: true
-            service-name: hazelcast-service
-            namespace: bank-system
+            member-list:
+              - hazelcast-0.hazelcast-service.bank-system.svc.cluster.local
+              - hazelcast-1.hazelcast-service.bank-system.svc.cluster.local
+              - hazelcast-2.hazelcast-service.bank-system.svc.cluster.local
       queue:
         counter_queue:
           max-size: 100000
@@ -71,8 +75,10 @@ spec:
             - containerPort: 5701
               name: hazelcast
           env:
-            - name: HZ_CONFIG
+            - name: HAZELCAST_CONFIG
               value: "/opt/hazelcast/config_ext/hazelcast.yaml"
+            - name: JAVA_OPTS
+              value: "-Dhazelcast.config=/opt/hazelcast/config_ext/hazelcast.yaml"
           volumeMounts:
             - name: config-volume
               mountPath: /opt/hazelcast/config_ext

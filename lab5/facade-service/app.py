@@ -269,16 +269,12 @@ async def _call_counter_service(
 
 @app.get("/health")
 async def health() -> dict:
-    log_instances = await get_logging_service_instances()
-    cnt_instances = await get_counter_service_instances()
     return {
         "status": "ok",
         "service": "facade-service",
         "environment": "kubernetes" if k8s_discovery.in_cluster else "standalone",
         "k8s_namespace": K8S_NAMESPACE,
         "mq_connected": queue_producer.connected,
-        "logging_instances": log_instances,
-        "counter_instances": cnt_instances,
     }
 
 
